@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Persistent Todo App</title>
+    <style>
+
+        body {
+            font-family: Arial;
+            background: #111;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff4da6;
+        }
+
+        input {
+            padding: 10px;
+            margin: 10px;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px;
+            background: #ff4da6;
+            border: none;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .todo {
+            background: #222;
+            margin: 10px auto;
+            padding: 10px;
+            width: 300px;
+            display: flex;
+            justify-content: space-between;
+            border-radius: 8px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Persistent Todo App</h1>
+
+    <input id="todoInput" type="text" placeholder="Enter task..." />
+    <button id="addBtn">Add Task</button>
+
+    <!-- Filters -->
+    <div>
+        <button onclick="setFilter('all')">All</button>
+        <button onclick="setFilter('completed')">Completed</button>
+        <button onclick="setFilter('pending')">Pending</button>
+    </div>
+
+    <p id="empty"></p>
+
+    <div id="todoList"></div>
+
+    <script>
+
+        // ===============================
+        // DAY 16 - LOCAL STORAGE TODO APP
+        // ===============================
+
+        // DOM Elements
+        const input = document.getElementById("todoInput");
+        const addBtn = document.getElementById("addBtn");
+        const list = document.getElementById("todoList");
+        const emptyText = document.getElementById("empty");
+
+        // ===============================
+        // GLOBAL STATE
+        // ===============================
+        let todos = [];
+        let currentFilter = "all";
+
+        // ===============================
+        // ?? LOAD FROM LOCAL STORAGE
+        // ===============================
+        function loadTodos() {
+
+            const data = localStorage.getItem("todos");
+
+            // If data exists ? parse it
+            if (data) {
+                todos = JSON.parse(data);
+            }
+        }
+
+        // ===============================
+        // ?? SAVE TO LOCAL STORAGE
+        // ===============================
+        function saveTodos() {
+            localStorage.setItem("todos", JSON.stringify(todos));
+        }
+
+        // ===============================
+        // ADD TODO
+        // ===============================
+        function addTodo() {
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            const newTodo = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            todos.push(newTodo);
+
+            input.value = "";
+
+            saveTodos();   // ?? SAVE AFTER CHANGE
+            renderTodos();
+        }
+
+        // ===============================
+        // DELETE TODO
+        // ===============================
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+
+            saveTodos();   // ?? SAVE AFTER CHANGE
+            renderTodos();
+        }
+
+        // ===============================
+        // TOGGLE TODO
+        // ===============================
+        function toggleTodo(id) {
+            todos = todos.map(todo => {
+                if (todo.id === id) {
+                    return { ...todo, completed: !todo.completed };
+                }
+                return todo;
+            });
+
+            saveTodos();   // ?? SAVE AFTER CHANGE
+            renderTodos();
+        }
+
+        // ===============================
+        // FILTER
+        // ===============================
+        function setFilter(filter) {
+            currentFilter = filter;
+            renderTodos();
+        }
+
+        // ===============================
+        // GET FILTERED TODOS
+        // ===============================
+        function getFilteredTodos() {
+
+            if (currentFilter === "completed") {
+                return todos.filter(t => t.completed);
+            }
+
+            if (currentFilter === "pending") {
+                return todos.filter(t => !t.completed);
+            }
+
+            return todos;
+        }
+
+        // ===============================
+        // RENDER TODOS
+        // ===============================
+        function renderTodos() {
+
+            const filtered = getFilteredTodos();
+
+            if (filtered.length === 0) {
+                list.innerHTML = "";
+                emptyText.innerText = "No tasks found";
+                return;
+            }
+
+            emptyText.innerText = "";
+
+            const html = filtered.map(todo => `
+    <div class="todo">
+      <span class="${todo.completed ? "completed" : ""}">
+        ${todo.text}
+      </span>
+
+      <div>
+        <button onclick="toggleTodo(${todo.id})">?</button>
+        <button onclick="deleteTodo(${todo.id})">?</button>
+      </div>
+    </div>
+  `).join("");
+
+            list.innerHTML = html;
+        }
+
+        // ===============================
+        // EVENTS
+        // ===============================
+        addBtn.addEventListener("click", addTodo);
+
+        input.addEventListener("keypress", e => {
+            if (e.key === "Enter") addTodo();
+        });
+
+        // ===============================
+        // INITIAL LOAD
+        // ===============================
+        loadTodos();   // ?? LOAD FIRST
+        renderTodos(); // ?? THEN RENDER
+
+    </script>
+</body>
+</html>

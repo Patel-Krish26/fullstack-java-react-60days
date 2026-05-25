@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 11 - Advanced JavaScript</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; color: #333; }
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .product-card {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            width: 220px;
+        }
+        button {
+            padding: 10px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .output {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            min-height: 80px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Day 11 - Advanced JavaScript for React</h1>
+        <p style="text-align:center; color:#555;">Arrays, Objects, Arrow Functions, map, filter</p>
+
+        <button onclick="showAllProducts()">Show All Products</button>
+        <button onclick="filterExpensive()">Show Products > ?5000</button>
+        <button onclick="addNewProduct()">Add New Product</button>
+        <button onclick="clearOutput()">Clear</button>
+
+        <div id="productList" class="product-list"></div>
+
+        <div id="output" class="output">
+            Click any button above to see results...
+        </div>
+    </div>
+
+    <script>
+        // 1. Array of Objects (This is exactly how data comes in React)
+        let products = [
+            { id: 1, name: "Laptop", price: 65000, category: "Electronics" },
+            { id: 2, name: "Mobile", price: 25000, category: "Electronics" },
+            { id: 3, name: "Shoes", price: 3200, category: "Fashion" },
+            { id: 4, name: "Watch", price: 8500, category: "Fashion" },
+            { id: 5, name: "Headphones", price: 4200, category: "Electronics" }
+        ];
+
+        // Arrow Function (Modern way - very important in React)
+        const showAllProducts = () => {
+            let html = '';
+            products.forEach(product => {
+                html += `<div class="product-card">
+                            <h2>${product.name}</h2>
+                            <p>${product.price}</p>
+                            <p>${product.category}</p>
+                </div>`;
+               
+            });
+
+            document.getElementById('productList').innerHTML = html;
+        };
+
+
+        // Filter + Arrow Function
+        const filterExpensive = () => {
+            const expensiveProducts = products.filter(product => product.price > 5000);
+            
+            let html = '';
+            expensiveProducts.forEach(product => {
+                html += `
+                    <div class="product-card">
+                        <h3>${product.name}</h3>
+                        <p>?${product.price} <strong>(Expensive)</strong></p>
+                    </div>
+                `;
+            });
+
+            document.getElementById("productList").innerHTML = html;
+            document.getElementById("output").innerHTML = `Found ${expensiveProducts.length} products above ?5000 using filter()`;
+        };
+
+        // Add new product to array (Real React pattern)
+        const addNewProduct = () => {
+            const newProduct = {
+                id: products.length + 1,
+                name: "Keyboard",
+                price: 2800,
+                category: "Electronics"
+            };
+            
+            products.push(newProduct);   // Add to array
+            
+            document.getElementById("output").innerHTML = 
+                `New product added: ${newProduct.name} (?${newProduct.price})<br>Total products now: ${products.length}`;
+            
+            // Refresh the list
+            showAllProducts();
+        };
+
+        // Clear function
+        const clearOutput = () => {
+            document.getElementById("productList").innerHTML = '';
+            document.getElementById("output").innerHTML = 'Output cleared...';
+        };
+
+        // Bonus: Object example
+        const user = {
+            name: "d",
+            city: "Ahmedabad",
+            learning: "React + Java Full-Stack",
+            daysCompleted: 11
+        };
+
+        console.log("User Object:", user);   // Check in browser console (F12)
+    </script>
+
+</body>
+</html>

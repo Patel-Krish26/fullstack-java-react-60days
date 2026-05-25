@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day 14 - Advanced UI</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: #1e293b;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        #products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, min(214.6px));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+            .card:hover {
+                transform: scale(1.05);
+            }
+
+        img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            background: white;
+            border-radius: 5px;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Product Store</h1>
+
+        <!-- SEARCH INPUT -->
+        <input type="text" id="search" placeholder="Search products..." onkeyup="searchProducts()">
+
+        <!-- CATEGORY FILTER -->
+        <select id="category" onchange="filterCategory()">
+            <option value="all">All Categories</option>
+        </select>
+    </header>
+
+    <p id="status">Loading...</p>
+
+    <div id="products"></div>
+
+    <script>
+
+let allProducts = [];
+
+// ==============================
+// FETCH DATA
+// ==============================
+async function fetchProducts() {
+    try {
+        let res = await fetch("https://dummyjson.com/products");
+        let data = await res.json();
+
+        allProducts = data.products;
+
+        document.getElementById("status").innerText = "";
+
+        displayProducts(allProducts);
+        loadCategories();
+
+    } catch (error) {
+        document.getElementById("status").innerText = "❌ Error loading data";
+        console.log(error);
+    }
+}
+
+// ==============================
+// DISPLAY PRODUCTS
+// ==============================
+function displayProducts(products) {
+
+    let container = document.getElementById("products");
+    container.innerHTML = "";
+
+    products.forEach(p => {
+        let div = document.createElement("div");
+        div.className = "card";
+
+        div.innerHTML = `
+            <img src="${p.thumbnail}">
+            <h3>${p.title}</h3>
+            <p>₹ ${p.price}</p>
+            <p>⭐ ${p.rating}</p>
+            <p style="font-size:12px;">${p.category}</p>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+// ==============================
+// SEARCH FUNCTION
+// ==============================
+function searchProducts() {
+    let value = document.getElementById("search").value.toLowerCase();
+
+    let filtered = allProducts.filter(p =>
+        p.title.toLowerCase().includes(value)
+    );
+
+    displayProducts(filtered);
+}
+
+// ==============================
+// LOAD CATEGORY DROPDOWN
+// ==============================
+function loadCategories() {
+    let dropdown = document.getElementById("category");
+
+    let categories = [...new Set(allProducts.map(p => p.category))];
+
+    categories.forEach(cat => {
+        let option = document.createElement("option");
+        option.value = cat;
+        option.textContent = cat;
+
+        dropdown.appendChild(option);
+    });
+}
+
+// ==============================
+// FILTER BY CATEGORY
+// ==============================
+function filterCategory() {
+    let selected = document.getElementById("category").value;
+
+    if (selected === "all") {
+        displayProducts(allProducts);
+        return;
+    }
+
+    let filtered = allProducts.filter(p => p.category === selected);
+
+    displayProducts(filtered);
+}
+
+// ==============================
+// INIT
+// ==============================
+fetchProducts();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day 13 - Async JS (Stable API)</title>
+
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        #controls {
+            margin: 20px;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #products {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 15px;
+            width: 220px;
+            border-radius: 10px;
+        }
+
+        img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            background: white;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Product List</h1>
+
+    <!-- STATUS -->
+    <p id="status">Loading...</p>
+
+    <!-- CONTROLS -->
+    <div id="controls">
+        <button onclick="loadProducts()">Show All</button>
+        <button onclick="loadFiltered()">Price > 100</button>
+        <button onclick="sortHighToLow()">Sort High ? Low</button>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="products"></div>
+
+    <script>
+
+        // Store global data
+        let allProducts = [];
+
+        const a = '\u20B9';  // Rupee symbol
+
+        // ==============================
+        // FETCH DATA (MAIN)
+        // ==============================
+        async function fetchProducts() {
+
+            try {
+                let res = await fetch("https://dummyjson.com/products");
+                let data = await res.json();
+
+                // DummyJSON stores products inside "products"
+                allProducts = data.products;
+
+                document.getElementById("status").innerText = "";
+
+                displayProducts(allProducts);
+
+            } catch (error) {
+                console.log(error);
+                document.getElementById("status").innerText = "? Error loading data";
+            }
+        }
+
+        // ==============================
+        // DISPLAY FUNCTION
+        // ==============================
+        function displayProducts(products) {
+            
+            let container = document.getElementById("products");
+
+            // clear previous data
+            container.innerHTML = "";
+
+            products.forEach(product => {
+
+                let div = document.createElement("div");
+                div.className = "card";
+
+                div.innerHTML = `
+                <h3>${product.title}</h3>
+                <p>  ${a}${product.price}</p>
+                <img src="${product.thumbnail}">
+                <p>? Rating: ${product.rating}</p>
+            `;
+
+                container.appendChild(div);
+            });
+        }
+
+        // ==============================
+        // FILTER: PRICE > 100
+        // ==============================
+        function loadFiltered() {
+            let filtered = allProducts.filter(p => p.price > 100);
+            displayProducts(filtered);
+        }
+
+        // ==============================
+        // SHOW ALL
+        // ==============================
+        function loadProducts() {
+            displayProducts(allProducts);
+        }
+
+        // ==============================
+        // SORT HIGH TO LOW
+        // ==============================
+        function sortHighToLow() {
+            let sorted = [...allProducts].sort((a, b) => b.price - a.price);
+            displayProducts(sorted);
+        }
+
+        // ==============================
+        // INITIAL LOAD
+        // ==============================
+        fetchProducts();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Manager</title>
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff4da6;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 8px;
+            background: #ff4da6;
+            border: none;
+            color: white;
+        }
+
+        .card {
+            background: #222;
+            margin: 10px auto;
+            padding: 10px;
+            width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Product Manager</h1>
+    <input id="nameInput" placeholder="Product Name" />
+    <input id="priceInput" placeholder="Price" />
+    <button id="addBtn">Add Product</button>
+    <br><br>
+    <input id="search" placeholder="Search product..." />
+    <p id="empty"></p>
+    <div id="productList"></div>
+
+    <script>
+        const nameInput = document.getElementById("nameInput");
+        const priceInput = document.getElementById("priceInput");
+        const addBtn = document.getElementById("addBtn");
+        const list = document.getElementById("productList");
+        const search = document.getElementById("search");
+        const empty = document.getElementById("empty");
+
+        let products = [];
+        let editId = null;
+
+        function loadProducts() {
+            const data = localStorage.getItem("products");
+            if (data) products = JSON.parse(data);
+        }
+
+        function saveProducts() {
+            localStorage.setItem("products", JSON.stringify(products));
+        }
+
+        function addProduct() {
+            const name = nameInput.value.trim();
+            const price = priceInput.value.trim();
+            if (!name || !price) return;
+
+            if (editId !== null) {
+                // Update existing product
+                const product = products.find(p => p.id === editId);
+                if (product) {
+                    product.name = name;
+                    product.price = price;
+                }
+                editId = null;
+                addBtn.textContent = "Add Product";
+            } else {
+                // Add new product
+                const product = { id: Date.now(), name, price };
+                products.push(product);
+            }
+
+            nameInput.value = "";
+            priceInput.value = "";
+            saveProducts();
+            render(products);
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            render(products);
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                nameInput.value = product.name;
+                priceInput.value = product.price;
+                editId = id;
+                addBtn.textContent = "Update Product";
+            }
+        }
+
+        function render(data) {
+            if (data.length === 0) {
+                list.innerHTML = "";
+                empty.innerText = "No products found";
+                return;
+            }
+            empty.innerText = "";
+            list.innerHTML = data.map(p => `
+                    <div class="card">
+                      <h3>${p.name}</h3>
+                      <p>₹ ${p.price}</p>
+                      <button onclick="editProduct(${p.id})">Edit</button>
+                      <button onclick="deleteProduct(${p.id})">Delete</button>
+                    </div>
+                `).join("");
+        }
+
+        search.addEventListener("input", (e) => {
+            const value = e.target.value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(value));
+            render(filtered);
+        });
+
+        addBtn.addEventListener("click", addProduct);
+
+        loadProducts();
+        render(products);
+    </script>
+</body>
+</html>

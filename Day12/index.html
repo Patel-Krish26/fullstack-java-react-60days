@@ -1,0 +1,482 @@
+<!--<!DOCTYPE html>
+<html>
+<body>
+
+    <input type="text" id="name" placeholder="Enter name">
+    <button id="btn">Submit</button>
+
+    <p id="result"></p>
+
+    <script>
+        document.getElementById("btn").addEventListener("click", function () {
+            let name = document.getElementById("name").value;
+
+            if (name === "") {
+                document.getElementById("result").innerText = "Enter name!";
+            } else {
+                document.getElementById("result").innerText = "Welcome " + name;
+            }
+        });
+    </script>
+
+</body>
+</html>-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 12 - Async JavaScript & Fetch API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+        }
+
+            button:hover {
+                background: #5a6fd8;
+            }
+
+        .loading {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .output {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 150px;
+            white-space: pre-wrap;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Day 12 - Async JavaScript for React</h1>
+        <p style="text-align:center; color:#555;">Learning fetch() + async/await – Exactly what you will use with Spring Boot</p>
+
+        <button onclick="fetchFakeProducts()">1. Fetch Products from Fake API</button>
+        <button onclick="fetchUserData()">2. Fetch User Data</button>
+        <button onclick="addProductWithDelay()">3. Add Product with Delay (Simulate Backend)</button>
+        <button onclick="clearOutput()">Clear Output</button>
+
+        <div id="productGrid" class="product-grid"></div>
+
+        <div id="output" class="output">
+            Click any button to make async calls...
+        </div>
+    </div>
+
+    <script>
+        // 1. Fetch Products from Public Fake API (Real practice for React)
+        async function fetchFakeProducts() {
+            const output = document.getElementById("output");
+            output.innerHTML = '<span class="loading">Loading products from API...</span>';
+
+            try {
+                const response = await fetch('https://fakestoreapi.com/products?limit=6');
+                const products = await response.json();
+
+                let html = '';
+                products.forEach(product => {
+                    html += `
+                                <div class="card">
+                                    <h4>${product.title.substring(0, 25)}...</h4>
+                                    <p>?${Math.round(product.price * 83)}</p>
+                                    <small>${product.category}</small>
+                                </div>
+                            `;
+                });
+
+                document.getElementById("productGrid").innerHTML = html;
+                output.innerHTML = `? Successfully fetched ${products.length} products using async/await!`;
+
+            } catch (error) {
+                output.innerHTML = `? Error: ${error.message}`;
+            }
+        }
+
+        // 2. Fetch User Data
+        async function fetchUserData() {
+            const output = document.getElementById("output");
+            output.innerHTML = '<span class="loading">Fetching user data...</span>';
+
+            try {
+                const response = await fetch('https://jsonplaceholder.typicode.com/users/1');
+                const user = await response.json();
+
+                output.innerHTML = `
+                            <strong>User Data Received:</strong><br>
+                            Name: ${user.name}<br>
+                            Email: ${user.email}<br>
+                            City: ${user.address.city}<br>
+                            Company: ${user.company.name}
+                        `;
+            } catch (error) {
+                output.innerHTML = `? Error fetching user: ${error.message}`;
+            }
+        }
+
+        // 3. Simulate Backend Delay (Very common pattern in React + Spring Boot)
+        function addProductWithDelay() {
+            const output = document.getElementById("output");
+            output.innerHTML = '<span class="loading">Sending data to backend (simulating 2 sec delay)...</span>';
+
+            // Promise with setTimeout - simulates API call to Spring Boot
+            new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({
+                        id: 101,
+                        name: "Wireless Mouse",
+                        price: 1299,
+                        status: "Added successfully"
+                    });
+                }, 2000);
+            })
+                .then(newProduct => {
+                    output.innerHTML = `
+                            ? Product Added Successfully!<br>
+                            Name: ${newProduct.name}<br>
+                            Price: ?${newProduct.price}<br>
+                            Status: ${newProduct.status}
+                        `;
+                });
+        }
+
+        function clearOutput() {
+            document.getElementById("productGrid").innerHTML = '';
+            document.getElementById("output").innerHTML = 'Output cleared... Ready for next API call.';
+        }
+
+        // Bonus: Auto fetch products when page loads
+        window.onload = () => {
+            console.log("Page loaded - Ready for React development!");
+        };
+    </script>
+
+</body>
+</html>-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 12 - Async JavaScript & Fetch API</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+        }
+
+            button:hover {
+                background: #5a6fd8;
+            }
+
+        .loading {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .output {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 150px;
+            white-space: pre-wrap;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Day 12 - Async JavaScript for React</h1>
+        <p style="text-align:center; color:#555;">
+            Learning fetch() + async/await – Exactly what you will use with Spring Boot
+        </p>
+
+        <button onclick="fetchProducts()">1. Fetch Products</button>
+        <button onclick="fetchUserData()">2. Fetch User Data</button>
+        <button onclick="addProductWithDelay()">3. Add Product with Delay</button>
+        <button onclick="clearOutput()">Clear Output</button>
+
+        <div id="productGrid" class="product-grid"></div>
+
+        <div id="output" class="output">
+            Click any button to make async calls...
+        </div>
+    </div>
+
+    <script>
+
+        let localProducts = [];
+
+        // ? 1. Fetch Products
+        async function fetchProducts() {
+            const output = document.getElementById("output");
+            output.innerHTML = '<span class="loading">Loading products...</span>';
+
+            try {
+                const response = await fetch('https://dummyjson.com/products?limit=6');
+                const data = await response.json();
+
+                // Merge API + local products
+                const products = [...localProducts, ...data.products];
+
+                let html = '';
+                products.forEach(product => {
+                    html += `
+                    <div class="card">
+                        <h4>${product.title || product.name}</h4>
+                        <p>?${Math.round(product.price)}</p>
+                        <small>${product.category || 'custom'}</small>
+                    </div>
+                `;
+                });
+
+                document.getElementById("productGrid").innerHTML = html;
+                output.innerHTML = `? Showing ${products.length} products (including your added ones!)`;
+
+            } catch (error) {
+                output.innerHTML = `? Error: ${error.message}`;
+            }
+        }
+
+        // ? 2. Fetch User Data
+        async function fetchUserData() {
+            const output = document.getElementById("output");
+            output.innerHTML = '<span class="loading">Fetching user data...</span>';
+
+            try {
+                const response = await fetch('https://dummyjson.com/users/1');
+                const user = await response.json();
+
+                output.innerHTML = `
+                        <strong>User Data Received:</strong><br>
+                        Name: ${user.firstName} ${user.lastName}<br>
+                        Email: ${user.email}<br>
+                        City: ${user.address.city}<br>
+                        Company: ${user.company.name}
+                    `;
+            } catch (error) {
+                output.innerHTML = `? Error fetching user: ${error.message}`;
+            }
+        }
+
+        // ? 3. Simulate Backend Delay
+        function addProductWithDelay() {
+            const output = document.getElementById("output");
+            output.innerHTML = '<span class="loading">Adding product...</span>';
+
+            new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({
+                        id: Date.now(),
+                        title: "Wireless Mouse",
+                        price: 1299,
+                        category: "custom"
+                    });
+                }, 2000);
+            })
+                .then(newProduct => {
+
+                    // ?? STORE LOCALLY
+                    localProducts.push(newProduct);
+
+                    output.innerHTML = `
+                ? Product Added!<br>
+                Name: ${newProduct.title}<br>
+                Price: ?${newProduct.price}
+            `;
+                });
+        }
+
+        // ? Clear Output
+        function clearOutput() {
+            document.getElementById("productGrid").innerHTML = '';
+            document.getElementById("output").innerHTML = 'Output cleared... Ready for next API call.';
+        }
+
+        // ? Page Load
+        window.onload = () => {
+            console.log("Page loaded - Ready for React development!");
+        };
+
+    </script>
+
+</body>
+</html>

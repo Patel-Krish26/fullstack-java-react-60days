@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Optional: Beautiful pink accent for your theme */
+@layer base {
+    :root {
+        --primary: 280 100% 60%; /* Pink */
+    }
+}

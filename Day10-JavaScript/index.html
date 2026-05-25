@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 10 - JavaScript Basics</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        input {
+            padding: 10px;
+            width: 200px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Day 10 - JavaScript Basics</h1>
+        <p style="text-align:center; color:#666;">Learning JS for React + Java Full-Stack</p>
+
+        <h2>1. Variables & Data Types</h2>
+        <button onclick="showVariables()">Show Variables</button>
+
+        <h2>2. Functions</h2>
+        <button onclick="greetUser()">Greet Me</button>
+        <input type="text" id="nameInput" placeholder="Enter your name">
+
+        <h2>3. Simple Calculator</h2>
+        <input type="number" id="num1" placeholder="First number">
+        <input type="number" id="num2" placeholder="Second number">
+        <button onclick="addNumbers()">Add</button>
+        <button onclick="subtractNumbers()">Subtract</button>
+
+        <h2>4. Dynamic Output</h2>
+        <div id="output" class="output">Click any button above to see result...</div>
+    </div>
+
+    <script>
+        // 1. Variables (let, const, var)
+        function showVariables() {
+            let name = "d";                    // changeable
+            const city = "Ahmedabad";          // cannot change
+            var oldWay = "This is old style";  // avoid using var in modern code
+
+            let outputText = `Name: ${name}<br>`;
+            outputText += `City: ${city}<br>`;
+            outputText += `Old way: ${oldWay}`;
+
+            document.getElementById("output").innerHTML = outputText;
+        }
+
+        // 2. Function with parameter
+        function greetUser() {
+            let userName = document.getElementById("nameInput").value;
+
+            if (userName === "") {
+                userName = "Friend";
+            }
+
+            let message = `Hello ${userName}! Welcome to Day 10 of 60 Days Challenge.<br>`;
+            message += "You are learning JavaScript for React JS.";
+
+            document.getElementById("output").innerHTML = message;
+        }
+
+        // 3. Calculator Functions
+        function addNumbers() {
+            let n1 = parseFloat(document.getElementById("num1").value);
+            let n2 = parseFloat(document.getElementById("num2").value);
+
+            if (isNaN(n1) || isNaN(n2)) {
+                document.getElementById("output").innerHTML = "Please enter valid numbers!";
+                return;
+            }
+
+            let sum = n1 + n2;
+            document.getElementById("output").innerHTML = `Sum = ${sum}`;
+        }
+
+        function subtractNumbers() {
+            let n1 = parseFloat(document.getElementById("num1").value);
+            let n2 = parseFloat(document.getElementById("num2").value);
+
+            if (!n1 || !n2) {
+                document.getElementById("output").innerHTML = "Please enter valid numbers!";
+                return;
+            }
+
+            let diff = n1 - n2;
+            document.getElementById("output").innerHTML = `Difference = ${diff}`;
+        }
+
+        // Bonus: Change background color on double click
+        document.addEventListener("dblclick", function () {
+            document.body.style.background =
+                document.body.style.background === "rgb(248, 249, 250)"
+                    ? "#e0f7fa" : "#f8f9fa";
+        });
+    </script>
+
+</body>
+</html>

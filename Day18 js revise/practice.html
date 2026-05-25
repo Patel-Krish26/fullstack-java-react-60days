@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JS Coding Test - All Problems</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        input {
+            padding: 10px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        li {
+            margin: 10px;
+            list-style: none;
+            background: #1e293b;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧪 JS Coding Test</h1>
+
+    <!-- PROBLEM 4 UI -->
+    <input type="text" id="taskInput" placeholder="Enter item">
+    <button onclick="addItem()">Add</button>
+
+    <ul id="list"></ul>
+
+    <script>
+
+    // =========================
+    // 🔥 PROBLEM 1: ARRAY LOGIC
+    // =========================
+    let numbers = [10, 15, 20, 25, 30];
+
+    let result1 = numbers
+        .filter(num => num % 2 === 0)   // even numbers
+        .map(num => num * 2);           // multiply by 2
+
+    console.log("Problem 1 Output:", result1);
+    // Output: [20, 40, 60]
+
+
+    // =========================
+    // 🔥 PROBLEM 2: OBJECT FILTER
+    // =========================
+    let users = [
+        {name: "A", age: 17},
+        {name: "B", age: 22},
+        {name: "C", age: 15},
+        {name: "D", age: 30}
+    ];
+
+    let result2 = users.filter(user => user.age > 18);
+
+    console.log("Problem 2 Output:", result2);
+    // Output: [{B,22}, {D,30}]
+
+
+    // =========================
+    // 🔥 PROBLEM 3: STRING REVERSE (NO reverse())
+    // =========================
+    let str = "hello world";
+    let reversed = "";
+
+    for (let i = str.length - 1; i >= 0; i--) {
+        reversed += str[i];
+    }
+
+    console.log("Problem 3 Output:", reversed);
+    // Output: "dlrow olleh"
+
+
+    // =========================
+    // 🔥 PROBLEM 4 + 5: DOM + LOCAL STORAGE
+    // =========================
+
+    let list = document.getElementById("list");
+
+    // Load from localStorage when page loads
+    window.onload = function () {
+        let savedData = JSON.parse(localStorage.getItem("items")) || [];
+        savedData.forEach(item => renderItem(item));
+    };
+
+    function addItem() {
+        let input = document.getElementById("taskInput");
+        let value = input.value.trim();
+
+        if (value === "") return;
+
+        renderItem(value);
+        saveToLocalStorage(value);
+
+        input.value = "";
+    }
+
+    function renderItem(value) {
+        let li = document.createElement("li");
+        li.textContent = value;
+        list.appendChild(li);
+    }
+
+    function saveToLocalStorage(value) {
+        let existing = JSON.parse(localStorage.getItem("items")) || [];
+        existing.push(value);
+        localStorage.setItem("items", JSON.stringify(existing));
+    }
+
+    </script>
+
+</body>
+</html>

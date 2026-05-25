@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day 16 - Persistent Todo (Pro)</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        input, select {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        .task {
+            background: #1e293b;
+            margin: 10px auto;
+            padding: 10px;
+            width: 400px;
+            border-radius: 5px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Persistent Todo App</h1>
+
+    <input type="text" id="taskInput" placeholder="Task">
+    <input type="date" id="dueDate">
+    <select id="priority">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+    </select>
+
+    <button onclick="addTask()">Add Task</button>
+    <button onclick="clearAll()">Clear All</button>
+
+    <div id="tasks"></div>
+
+    <script>
+
+// ==============================
+// STORAGE KEY (INDUSTRY PRACTICE)
+// ==============================
+const STORAGE_KEY = "todo_app_v1";
+
+// ==============================
+// SAFE LOAD FUNCTION
+// ==============================
+function loadTasks() {
+    try {
+        let data = localStorage.getItem(STORAGE_KEY);
+
+        if (!data) return [];
+
+        let parsed = JSON.parse(data);
+
+        // Validate structure
+        if (!Array.isArray(parsed)) return [];
+
+        return parsed;
+
+    } catch (error) {
+        console.log("Corrupted data, resetting...");
+        return [];
+    }
+}
+
+// ==============================
+// GLOBAL STATE
+// ==============================
+let tasks = loadTasks();
+
+// ==============================
+// SAVE FUNCTION
+// ==============================
+function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+// ==============================
+// ADD TASK
+// ==============================
+function addTask() {
+
+    let text = document.getElementById("taskInput").value.trim();
+    let due = document.getElementById("dueDate").value;
+    let priority = document.getElementById("priority").value;
+
+    if (!text) return;
+
+    let newTask = {
+        id: Date.now(),
+        text,
+        due,
+        priority,
+        completed: false,
+        createdAt: new Date().toISOString()
+    };
+
+    tasks = [...tasks, newTask]; // IMMUTABLE UPDATE
+
+    saveTasks();
+    render();
+
+    document.getElementById("taskInput").value = "";
+}
+
+// ==============================
+// DELETE
+// ==============================
+function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    render();
+}
+
+// ==============================
+// TOGGLE COMPLETE
+// ==============================
+function toggleTask(id) {
+    tasks = tasks.map(t =>
+        t.id === id ? { ...t, completed: !t.completed } : t
+    );
+
+    saveTasks();
+    render();
+}
+
+// ==============================
+// CLEAR ALL
+// ==============================
+function clearAll() {
+    if (!confirm("Delete all tasks?")) return;
+
+    tasks = [];
+    saveTasks();
+    render();
+}
+
+// ==============================
+// RENDER FUNCTION
+// ==============================
+function render() {
+
+    let container = document.getElementById("tasks");
+    container.innerHTML = "";
+
+    if (tasks.length === 0) {
+        container.innerHTML = "<p>No tasks available</p>";
+        return;
+    }
+
+    tasks.forEach(task => {
+
+        let div = document.createElement("div");
+        div.className = "task";
+
+        let className = task.completed ? "completed" : "";
+
+        div.innerHTML = `
+            <p class="${className}">${task.text}</p>
+            <small>?? ${task.due || "No date"}</small><br>
+            <small>? ${task.priority}</small><br><br>
+
+            <button onclick="toggleTask(${task.id})">?</button>
+            <button onclick="deleteTask(${task.id})">?</button>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+// ==============================
+// INIT
+// ==============================
+render();
+
+    </script>
+
+</body>
+</html>

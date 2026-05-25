@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 15 - Advanced Todo App</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #16213e;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            text-align: center;
+            color: #ff00aa;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .add-todo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #addBtn {
+            background: #ff00aa;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            #addBtn:hover {
+                background: #ff3399;
+            }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #333;
+            background: #0f0f1e;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+            .filters button {
+                padding: 8px 20px;
+                background: #1a1a2e;
+                color: #ccc;
+                border: none;
+                border-radius: 20px;
+                cursor: pointer;
+            }
+
+                .filters button.active {
+                    background: #ff00aa;
+                    color: white;
+                }
+
+        .todo-list {
+            min-height: 300px;
+        }
+
+        .todo-item {
+            background: #1a1a2e;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+            .todo-item.completed {
+                opacity: 0.7;
+                text-decoration: line-through;
+                color: #888;
+            }
+
+            .todo-item input[type="checkbox"] {
+                width: 20px;
+                height: 20px;
+                accent-color: #ff00aa;
+            }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1.05rem;
+        }
+
+        .due-date {
+            font-size: 0.85rem;
+            color: #ffaa00;
+            font-style: italic;
+        }
+
+        .delete-btn {
+            background: #ff3366;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #888;
+        }
+
+        #clearCompleted {
+            background: transparent;
+            color: #ff3366;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Advanced Todo</h1>
+            <p class="subtitle">Industry-level task management logic</p>
+        </header>
+
+        <!-- Add New Todo -->
+        <div class="add-todo">
+            <input type="text"
+                   id="todoInput"
+                   placeholder="What needs to be done?"
+                   autocomplete="off">
+            <input type="date"
+                   id="dueDateInput">
+            <button id="addBtn">Add Task</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button data-filter="all" class="active">All</button>
+            <button data-filter="active">Active</button>
+            <button data-filter="completed">Completed</button>
+        </div>
+
+        <!-- Todo List -->
+        <div id="todoList" class="todo-list"></div>
+
+        <!-- Footer Stats -->
+        <div class="footer">
+            <span id="activeCount">0 tasks left</span>
+            <button id="clearCompleted">Clear Completed</button>
+        </div>
+    </div>
+
+    <script>
+
+        "use strict";
+
+        // ======================
+        // DATA & STATE
+        // ======================
+        let todos = [];           // Main array of todo objects
+        let currentFilter = 'all';
+
+        // ======================
+        // TODO OBJECT STRUCTURE
+        // ======================
+        function createTodo(title, dueDate = '') {
+            return {
+                id: Date.now(),               // Simple unique ID (UUID in production)
+                title: title.trim(),
+                completed: false,
+                dueDate: dueDate,
+                createdAt: new Date().toISOString()
+            };
+        }
+
+        // ======================
+        // RENDER FUNCTION
+        // ======================
+        function renderTodos() {
+            const todoListEl = document.getElementById('todoList');
+            const activeCountEl = document.getElementById('activeCount');
+
+            let filteredTodos = todos;
+
+            if (currentFilter === 'active') {
+                filteredTodos = todos.filter(t => !t.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTodos = todos.filter(t => t.completed);
+            }
+
+            if (filteredTodos.length === 0) {
+                todoListEl.innerHTML = `<div style="text-align:center; padding:60px; color:#666;">No tasks in this filter.</div>`;
+                activeCountEl.textContent = `${todos.filter(t => !t.completed).length} tasks left`;
+                return;
+            }
+
+            const html = filteredTodos.map(todo => `
+        <div class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''}>
+            <div class="todo-text">${todo.title}</div>
+            ${todo.dueDate ? `<span class="due-date">Due: ${todo.dueDate}</span>` : ''}
+            <button class="delete-btn">Delete</button>
+        </div>
+    `).join('');
+
+            todoListEl.innerHTML = html;
+            activeCountEl.textContent = `${todos.filter(t => !t.completed).length} tasks left`;
+        }
+
+        // ======================
+        // ADD TODO
+        // ======================
+        function addTodo() {
+            const inputEl = document.getElementById('todoInput');
+            const dueDateEl = document.getElementById('dueDateInput');
+
+            const title = inputEl.value.trim();
+            if (!title) return;
+
+            const newTodo = createTodo(title, dueDateEl.value);
+            todos.unshift(newTodo);        // Add to top (newest first)
+
+            inputEl.value = '';
+            dueDateEl.value = '';
+
+            renderTodos();
+        }
+
+        // ======================
+        // EVENT DELEGATION (Best practice for dynamic lists)
+        // ======================
+        function setupEventListeners() {
+            const todoListEl = document.getElementById('todoList');
+            const addBtn = document.getElementById('addBtn');
+            const filters = document.querySelectorAll('.filters button');
+            const clearBtn = document.getElementById('clearCompleted');
+            const inputEl = document.getElementById('todoInput');
+
+            // Add button
+            addBtn.addEventListener('click', addTodo);
+
+            // Enter key on input
+            inputEl.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addTodo();
+            });
+
+            // Todo list clicks (checkbox & delete)
+            todoListEl.addEventListener('click', (e) => {
+                const todoItem = e.target.closest('.todo-item');
+                if (!todoItem) return;
+
+                const id = parseInt(todoItem.dataset.id);
+
+                if (e.target.type === 'checkbox') {
+                    const todo = todos.find(t => t.id === id);
+                    if (todo) {
+                        todo.completed = !todo.completed;
+                        renderTodos();
+                    }
+                }
+                else if (e.target.classList.contains('delete-btn')) {
+                    todos = todos.filter(t => t.id !== id);
+                    renderTodos();
+                }
+            });
+
+            // Filter buttons
+            filters.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filters.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    currentFilter = btn.dataset.filter;
+                    renderTodos();
+                });
+            });
+
+            // Clear completed
+            clearBtn.addEventListener('click', () => {
+                todos = todos.filter(t => !t.completed);
+                renderTodos();
+            });
+        }
+
+        // ======================
+        // INITIALIZATION
+        // ======================
+        function init() {
+            setupEventListeners();
+            renderTodos();   // Show empty state initially
+
+            console.log('%c✅ Day 15 Advanced Todo App initialized successfully', 'color:#ff00aa; font-weight:bold');
+        }
+
+        // Start the app
+        init();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day 15 - Advanced Todo App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        #tasks {
+            margin-top: 20px;
+        }
+
+        .task {
+            background: #1e293b;
+            margin: 10px auto;
+            padding: 10px;
+            width: 350px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Todo App</h1>
+
+    <!-- INPUT -->
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button onclick="addTask()">Add</button>
+
+    <!-- FILTER BUTTONS -->
+    <div>
+        <button onclick="filterTasks('all')">All</button>
+        <button onclick="filterTasks('completed')">Completed</button>
+        <button onclick="filterTasks('pending')">Pending</button>
+    </div>
+
+    <div id="tasks"></div>
+
+    <script>
+
+// ==============================
+// GLOBAL STATE (IMPORTANT)
+// ==============================
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+
+// ==============================
+// SAVE TO LOCAL STORAGE
+// ==============================
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// ==============================
+// ADD TASK
+// ==============================
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let text = input.value.trim();
+
+    if (text === "") return;
+
+    let newTask = {
+        id: Date.now(),
+        text: text,
+        completed: false
+    };
+
+    tasks.push(newTask);
+    saveTasks();
+    displayTasks();
+
+    input.value = "";
+}
+
+// ==============================
+// DISPLAY TASKS
+// ==============================
+function displayTasks() {
+
+    let container = document.getElementById("tasks");
+    container.innerHTML = "";
+
+    let filteredTasks = tasks.filter(task => {
+        if (currentFilter === "completed") return task.completed;
+        if (currentFilter === "pending") return !task.completed;
+        return true;
+    });
+
+    if (filteredTasks.length === 0) {
+        container.innerHTML = "<p>No tasks found</p>";
+        return;
+    }
+
+    filteredTasks.forEach(task => {
+
+        let div = document.createElement("div");
+        div.className = "task";
+
+        let text = document.createElement("span");
+        text.innerText = task.text;
+
+        if (task.completed) {
+            text.classList.add("completed");
+        }
+
+        // COMPLETE BUTTON
+        let completeBtn = document.createElement("button");
+        completeBtn.innerText = "done";
+        completeBtn.onclick = () => toggleComplete(task.id);
+
+        // DELETE BUTTON
+        let deleteBtn = document.createElement("button");
+        deleteBtn.innerText = "delete";
+        deleteBtn.onclick = () => deleteTask(task.id);
+
+        // EDIT BUTTON
+        let editBtn = document.createElement("button");
+        editBtn.innerText = "edit";
+        editBtn.onclick = () => editTask(task.id);
+
+        // ✅ hide edit button if completed
+        if (task.completed) {
+            editBtn.style.display = "none";
+        }
+
+        div.appendChild(text);
+        div.appendChild(completeBtn);
+        div.appendChild(editBtn);
+        div.appendChild(deleteBtn);
+
+        container.appendChild(div);
+    });
+}
+
+// ==============================
+// TOGGLE COMPLETE
+// ==============================
+function toggleComplete(id) {
+    tasks = tasks.map(task => {
+        if (task.id === id) {
+            task.completed = !task.completed;
+        }
+        return task;
+    });
+
+    saveTasks();
+    displayTasks();
+}
+
+// ==============================
+// DELETE TASK
+// ==============================
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+
+
+
+    saveTasks();
+    displayTasks();
+}
+
+// ==============================
+// EDIT TASK
+// ==============================
+        function editTask(id) {
+
+            let task = tasks.find(t => t.id === id);
+
+            // ❌ block editing if completed
+            if (task.completed) {
+                alert("You cannot edit a completed task!");
+                return;
+            }
+
+            let newText = prompt("Edit your task:", task.text);
+
+            if (!newText || newText.trim() === "") return;
+
+            tasks = tasks.map(t => {
+                if (t.id === id) {
+                    return { ...t, text: newText.trim() };
+                }
+                return t;
+            });
+
+            saveTasks();
+            displayTasks();
+        }
+
+// ==================================
+// FILTER TASKS
+// ==================================
+function filterTasks(type) {
+    currentFilter = type;
+    displayTasks();
+}
+
+// ==============================
+// INIT LOAD
+// ==============================
+displayTasks();
+
+    </script>
+
+</body>
+</html>

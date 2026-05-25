@@ -1,0 +1,522 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 18 - JS Mastery Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f1e, #1a1a2e);
+            color: #e0e0ff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #16213e;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #1e2a47;
+            padding: 18px 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #334466;
+        }
+
+            .stat-card strong {
+                display: block;
+                font-size: 2rem;
+                font-weight: 700;
+                color: #ff00aa;
+                margin-bottom: 4px;
+            }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 2px solid #334466;
+            background: #0f1629;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .add-todo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        #todoInput {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 2px solid #334466;
+            background: #0f1629;
+            color: white;
+            font-size: 1rem;
+            min-width: 250px;
+        }
+
+        #dueDateInput {
+            padding: 14px 12px;
+            border-radius: 10px;
+            border: 2px solid #334466;
+            background: #0f1629;
+            color: white;
+        }
+
+        #addBtn {
+            padding: 14px 24px;
+            background: #ff00aa;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+            #addBtn:hover {
+                background: #ff33bb;
+                transform: translateY(-2px);
+            }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+            .filters button {
+                padding: 10px 18px;
+                background: #1e2a47;
+                border: 2px solid #334466;
+                color: #ccc;
+                border-radius: 25px;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+                .filters button.active {
+                    background: #ff00aa;
+                    border-color: #ff00aa;
+                    color: white;
+                }
+
+        .todo-list {
+            margin-bottom: 20px;
+        }
+
+        .todo-item {
+            background: #1e2a47;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+            border: 1px solid #334466;
+        }
+
+            .todo-item:hover {
+                transform: translateX(5px);
+            }
+
+            .todo-item.completed {
+                opacity: 0.75;
+                text-decoration: line-through;
+            }
+
+            .todo-item input[type="checkbox"] {
+                width: 20px;
+                height: 20px;
+                accent-color: #ff00aa;
+                cursor: pointer;
+            }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1.1rem;
+        }
+
+        .due-date {
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #334466;
+        }
+
+            .due-date.overdue {
+                background: #440000;
+                color: #ff8888;
+            }
+
+        .todo-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+            .todo-actions button {
+                padding: 6px 12px;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 1.1rem;
+            }
+
+        .edit-btn {
+            background: #0066ff;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ff3333;
+            color: white;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+            .footer button {
+                padding: 12px 20px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+            }
+
+        #clearCompleted {
+            background: #3366ff;
+            color: white;
+        }
+
+        #clearAll {
+            background: #440000;
+            color: #ff8888;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00cc66;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Advanced Todo</h1>
+            <p class="subtitle">Industry-ready JavaScript Mastery Assessment</p>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card"><strong id="totalCount">0</strong><span>Total</span></div>
+            <div class="stat-card"><strong id="activeCount">0</strong><span>Active</span></div>
+            <div class="stat-card"><strong id="completedCount">0</strong><span>Completed</span></div>
+            <div class="stat-card"><strong id="overdueCount">0</strong><span>Overdue</span></div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search tasks...">
+        </div>
+
+        <!-- Add New Todo -->
+        <div class="add-todo">
+            <input type="text" id="todoInput" placeholder="What needs to be done?">
+            <input type="date" id="dueDateInput">
+            <button id="addBtn">Add Task</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button data-filter="all" class="active">All</button>
+            <button data-filter="active">Active</button>
+            <button data-filter="completed">Completed</button>
+        </div>
+
+        <div id="todoList" class="todo-list"></div>
+
+        <div class="footer">
+            <button id="clearCompleted">Clear Completed</button>
+            <button id="clearAll">Clear All</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">✅ Changes saved successfully!</div>
+
+    <script>
+        "use strict";
+
+        const STORAGE_KEY = 'advanced_todos_v1';
+        let todos = [];
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let editingId = null;   // For edit mode
+
+        // ====================== LOCALSTORAGE ======================
+        function saveToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+            showToast();
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) todos = JSON.parse(saved);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 1800);
+        }
+
+        // ====================== STATS ======================
+        function updateStats() {
+            const total = todos.length;
+            const active = todos.filter(t => !t.completed).length;
+            const completed = total - active;
+            const today = new Date().toISOString().split('T')[0];
+
+            const overdue = todos.filter(t =>
+                !t.completed && t.dueDate && t.dueDate < today
+            ).length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('activeCount').textContent = active;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('overdueCount').textContent = overdue;
+        }
+
+        // ====================== RENDER ======================
+        function renderTodos() {
+            const todoListEl = document.getElementById('todoList');
+            const today = new Date().toISOString().split('T')[0];
+
+            let filtered = todos.filter(todo => {
+                const matchesSearch = todo.title.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesFilter =
+                    currentFilter === 'all' ||
+                    (currentFilter === 'active' && !todo.completed) ||
+                    (currentFilter === 'completed' && todo.completed);
+
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filtered.length === 0) {
+                todoListEl.innerHTML = `<div style="text-align:center;padding:80px 20px;color:#777;font-size:1.1rem;">
+                        ${searchTerm ? 'No matching tasks found.' : 'No tasks yet. Add one above!'}
+                    </div>`;
+                updateStats();
+                return;
+            }
+
+            const html = filtered.map(todo => `
+                    <div class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''}>
+                        <div class="todo-text">${todo.title}</div>
+                        ${todo.dueDate ? `
+                            <span class="due-date ${todo.dueDate < today ? 'overdue' : ''}">
+                                Due: ${todo.dueDate}
+                            </span>` : ''}
+                        <div class="todo-actions">
+                            <button class="edit-btn" title="Edit">✏️</button>
+                            <button class="delete-btn" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+
+            todoListEl.innerHTML = html;
+            updateStats();
+        }
+
+        // ====================== CRUD ======================
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const dueDateInput = document.getElementById('dueDateInput');
+            const title = input.value.trim();
+
+            if (!title) return;
+
+            if (editingId !== null) {
+                // Update existing todo
+                const todo = todos.find(t => t.id === editingId);
+                if (todo) {
+                    todo.title = title;
+                    todo.dueDate = dueDateInput.value || null;
+                }
+                editingId = null;
+                document.getElementById('addBtn').textContent = 'Add Task';
+            } else {
+                // Add new todo
+                todos.unshift({
+                    id: Date.now(),
+                    title: title,
+                    completed: false,
+                    dueDate: dueDateInput.value || null,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            input.value = '';
+            dueDateInput.value = '';
+            renderTodos();
+            saveToLocalStorage();
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                renderTodos();
+                saveToLocalStorage();
+            }
+        }
+
+        function deleteTodo(id) {
+            if (confirm('Delete this task?')) {
+                todos = todos.filter(t => t.id !== id);
+                renderTodos();
+                saveToLocalStorage();
+            }
+        }
+
+        function editTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            editingId = id;
+            document.getElementById('todoInput').value = todo.title;
+            document.getElementById('dueDateInput').value = todo.dueDate || '';
+            document.getElementById('addBtn').textContent = 'Update Task';
+            document.getElementById('todoInput').focus();
+        }
+
+        // ====================== EVENT LISTENERS ======================
+        function setupListeners() {
+            // Add / Update button
+            document.getElementById('addBtn').addEventListener('click', addTodo);
+
+            // Enter key support
+            document.getElementById('todoInput').addEventListener('keypress', e => {
+                if (e.key === 'Enter') addTodo();
+            });
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', e => {
+                searchTerm = e.target.value.trim();
+                renderTodos();
+            });
+
+            // Filters
+            document.querySelectorAll('.filters button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    renderTodos();
+                });
+            });
+
+            // Todo list click delegation
+            document.getElementById('todoList').addEventListener('click', e => {
+                const item = e.target.closest('.todo-item');
+                if (!item) return;
+                const id = parseInt(item.dataset.id);
+
+                if (e.target.type === 'checkbox') {
+                    toggleTodo(id);
+                }
+                else if (e.target.classList.contains('delete-btn')) {
+                    deleteTodo(id);
+                }
+                else if (e.target.classList.contains('edit-btn')) {
+                    editTodo(id);
+                }
+            });
+
+            // Clear buttons
+            document.getElementById('clearCompleted').addEventListener('click', () => {
+                todos = todos.filter(t => !t.completed);
+                renderTodos();
+                saveToLocalStorage();
+            });
+
+            document.getElementById('clearAll').addEventListener('click', () => {
+                if (confirm('⚠️ Delete ALL tasks permanently?')) {
+                    todos = [];
+                    localStorage.removeItem(STORAGE_KEY);
+                    renderTodos();
+                }
+            });
+        }
+
+        // ====================== INIT ======================
+        function init() {
+            loadFromLocalStorage();
+            setupListeners();
+            renderTodos();
+            console.log('%c✅ Advanced Todo App - JS Mastery Assessment Completed!', 'color:#ff00aa; font-size:16px; font-weight:bold');
+        }
+
+        init();
+    </script>
+</body>
+</html>

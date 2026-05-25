@@ -1,0 +1,181 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day 14 - API Data Handling</title>
+    
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #111;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff4da6;
+        }
+
+        input {
+            padding: 10px;
+            margin: 20px;
+            width: 250px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        /* container */
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* card */
+        .card {
+            background: #222;
+            padding: 15px;
+            margin: 10px;
+            width: 220px;
+            border-radius: 10px;
+        }
+
+        #loading {
+            display: none;
+        }
+
+        #error {
+            color: red;
+        }
+
+        #empty {
+            color: yellow;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>User Directory</h1>
+
+    <!-- 🔍 Search Input -->
+    <input type="text" id="search" placeholder="Search user by name..." />
+
+    <!-- 🔄 Loading -->
+    <div id="loading">Loading...</div>
+
+    <!-- ❌ Error -->
+    <div id="error"></div>
+
+    <!-- ⚠️ Empty State -->
+    <div id="empty"></div>
+
+    <!-- 📦 Users -->
+    <div id="users" class="container"></div>
+
+    <script>
+
+        // ===============================
+        // DAY 14 - CLEAN DATA HANDLING
+        // ===============================
+
+        // DOM Elements
+        const loader = document.getElementById("loading");
+        const errorBox = document.getElementById("error");
+        const emptyBox = document.getElementById("empty");
+        const container = document.getElementById("users");
+        const searchInput = document.getElementById("search");
+
+        // Global State (VERY IMPORTANT)
+        // Why? So we can reuse data without re-fetching
+        let allUsers = [];
+
+
+        // ===============================
+        // FETCH DATA FUNCTION
+        // ===============================
+        async function fetchUsers() {
+            try {
+                loader.style.display = "block";
+                errorBox.innerHTML = "";
+                emptyBox.innerHTML = "";
+
+                const res = await fetch("https://jsonplaceholder.typicode.com/users");
+
+                if (!res.ok) {
+                    throw new Error("API Failed");
+                }
+
+                const data = await res.json();
+
+                // Store data globally
+                allUsers = data;
+
+                // Initial render
+                renderUsers(allUsers);
+
+            } catch (err) {
+                errorBox.innerHTML = err.message;
+            } finally {
+                loader.style.display = "none";
+            }
+        }
+
+
+        // ===============================
+        // RENDER FUNCTION (REUSABLE)
+        // ===============================
+        function renderUsers(users) {
+
+            // 1. Empty State
+            if (users.length === 0) {
+                container.innerHTML = "";
+                emptyBox.innerHTML = "⚠️ No users found";
+                return;
+            }
+
+            emptyBox.innerHTML = "";
+
+            // 2. Map data → UI
+            const html = users.map(user => `
+    <div class="card">
+      <h3>${user.name}</h3>
+      <p>${user.email}</p>
+      <p>${user.address.city}</p>
+    </div>
+  `).join("");
+
+            container.innerHTML = html;
+        }
+
+
+        // ===============================
+        // SEARCH FUNCTION (REAL FEATURE)
+        // ===============================
+        function handleSearch(e) {
+
+            const value = e.target.value.toLowerCase();
+
+            // Filter users
+            const filtered = allUsers.filter(user =>
+                user.name.toLowerCase().includes(value)
+            );
+
+            renderUsers(filtered);
+        }
+
+
+        // ===============================
+        // EVENT LISTENER
+        // ===============================
+        searchInput.addEventListener("input", handleSearch);
+
+
+        // ===============================
+        // INITIAL LOAD
+        // ===============================
+        fetchUsers();
+
+    </script>
+</body>
+</html>
